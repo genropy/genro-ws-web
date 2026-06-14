@@ -49,6 +49,13 @@ dev = [
     "ruff>=0.1.0",
     "mypy>=1.0",
 ]
+docs = [
+    "sphinx>=8.0.0",
+    "sphinx-rtd-theme>=3.0.0",
+    "sphinx-autodoc-typehints>=3.0.0",
+    "myst-parser>=4.0.0",
+    "sphinxcontrib-mermaid>=1.0.0",
+]
 
 [project.scripts]
 genro-ws-live = "genro_ws_web.cli:main"
@@ -68,3 +75,7 @@ addopts = "-v --cov=genro_ws_web --cov-report=term-missing"
 target-version = "py310"
 line-length = 100
 src = ["src"]
+
+[tool.coverage.run]
+source = ["src/genro_ws_web"]
+branch = true
