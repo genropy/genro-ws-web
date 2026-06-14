@@ -13,13 +13,14 @@ from __future__ import annotations
 from genro_bag import Bag
 
 from ..page import WsLivePage
+from ..resources.components.frameindex import FrameIndexCollection
 from ..resources.components.tree import TreeCollection
 from ..widgets import HtmlContainersBase
 
 PAGE_TITLE = "genro-ws-web demos"
 
-class Page(WsLivePage, TreeCollection, HtmlContainersBase):
-    """Pages tree on the left, live page tabs on the right."""
+class Page(WsLivePage, FrameIndexCollection, TreeCollection, HtmlContainersBase):
+    """The application shell (frameindex) — skeleton."""
 
     def setup(self, data):
         store = Bag()
@@ -46,23 +47,23 @@ class Page(WsLivePage, TreeCollection, HtmlContainersBase):
                                file_ext="directory")
 
     def main(self, root):
-        bc = root.borderContainer(height="calc(100vh - 80px)")
-        left = bc.div(region="left", width="320px", splitter=True,
-                      overflow="auto", padding="8px",
-                      border_right="1px solid #c8c8c8",
-                      background="#fafbfc")
-        pane = left.div(datapath="shell")
-        pane.h1("genro-ws-web", font_size="1.1em", margin="4px 0 8px 0")
-        pane.tree(wid="shell", store="^.pages",
-                  label_attribute="caption",
-                  dblclick_fire="shell.open_page")
-        pane.p("double click opens a page", font_size="0.8em",
-               color="#888888")
-        pane.dataController(func="open_page", trigger="^.open_page")
+        # The application shell; the regions are filled by the frame_*
+        # hooks below.
+        root.frameIndex()
 
-        center = bc.div(region="center", overflow="auto", padding="8px")
-        shell = center.div(datapath="shell", height="100%")
-        self._shell_tabs = shell.tabContainer(selected_page="^.current")
+    def frame_sidebar(self, pane):
+        """Sidebar body: the navigation tree over shell.pages."""
+        box = pane.div(datapath="shell")
+        box.tree(wid="shell", store="^.pages",
+                 label_attribute="caption",
+                 dblclick_fire="shell.open_page")
+
+    def frame_content(self, pane):
+        """Content: the page stack. A double click on a tree row fires
+        open_page, which plants a live iframe tab here."""
+        box = pane.div(datapath="shell", height="100%")
+        self._shell_tabs = box.tabContainer(selected_page="^.current")
+        box.dataController(func="open_page", trigger="^.open_page")
 
     # -------------------------------------------------------- data logic
     @staticmethod

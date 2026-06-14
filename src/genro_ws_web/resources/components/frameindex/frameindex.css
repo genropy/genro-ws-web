@@ -1,0 +1,68 @@
+/* Copyright 2025 Softwell S.r.l. - SPDX-License-Identifier: Apache-2.0 */
+/* frameindex — application shell look, colours from the gnr theme:
+   gray-800 #3A3A3C dark chrome (toolbar), gray-100 #F2F2F7 panels
+   (sidebar), white #FFFFFF content, gray-200 #E5E5EA UI bars, gray-300
+   #D8D8DC borders. Region heights are passed inline (the bordercontainer
+   regions carry min-height:0, which would override a css min-height). */
+
+/* full-bleed shell: the frame fills the viewport with NO page scroll —
+   the page's mainWindow drops its padding and clips; the inner regions
+   (sidebar body, content) own their own overflow. */
+#mainWindow:has(> .gnr-bordercontainer) {
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* top toolbar (the tablist): dark chrome */
+.fi-topbar {
+  background: #3A3A3C;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+/* general footer: light bar */
+.fi-footer {
+  background: #F2F2F7;
+  border-top: 1px solid #D8D8DC;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 0.82em;
+  color: #3A3A3C;
+}
+
+/* sidebar: panels bar (top) / tree (center) / foot (bottom) */
+.fi-sidebar-head {
+  background: #E5E5EA;
+  border-bottom: 1px solid #D8D8DC;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 0.85em;
+  color: #3A3A3C;
+}
+.fi-sidebar-body {
+  background: #F2F2F7;
+  overflow: auto;
+  padding: 8px;
+}
+.fi-sidebar-foot {
+  background: #E5E5EA;
+  border-top: 1px solid #D8D8DC;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 0.8em;
+  color: #656567;
+}
+
+/* content area: the page stack (white) */
+.fi-content {
+  overflow: auto;
+  background: #FFFFFF;
+}
