@@ -322,7 +322,7 @@ class WsLiveApp(AsgiApplication):
         key = "/".join(args) if args else self.default_page()
         title, page_class = self.pages[key]
         return STARTUP_HTML % {
-            "page": key, "title": title, "mount": self.mount_name,
+            "page": key, "title": title,
             "head_resources": self._head_resources(page_class),
         }
 

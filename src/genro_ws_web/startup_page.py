@@ -27,31 +27,7 @@ STARTUP_HTML = """<!DOCTYPE html>
 <script>var genro = new GenroClient({page: "%(page)s"});</script>
 </head>
 <body data-gnr-status="loading">
-<div class="shell-tabs">
-<span class="shell-tab active" data-pane="mainWindow">Page</span>
-<span class="shell-tab" data-pane="sourceFrame">Source</span>
-</div>
 <div id="mainWindow" class="waiting"></div>
-<iframe id="sourceFrame" class="hidden" data-src="/%(mount)s/source?page=%(page)s"></iframe>
-<script>
-(function () {
-  var tabs = document.querySelectorAll(".shell-tab");
-  var main = document.getElementById("mainWindow");
-  var frame = document.getElementById("sourceFrame");
-  tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      tabs.forEach(function (t) { t.classList.remove("active"); });
-      tab.classList.add("active");
-      var showSource = tab.dataset.pane === "sourceFrame";
-      main.classList.toggle("hidden", showSource);
-      frame.classList.toggle("hidden", !showSource);
-      if (showSource && !frame.getAttribute("src")) {
-        frame.src = frame.dataset.src;
-      }
-    });
-  });
-})();
-</script>
 </body>
 </html>
 """
