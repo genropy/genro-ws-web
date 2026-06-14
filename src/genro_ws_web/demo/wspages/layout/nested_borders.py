@@ -13,8 +13,8 @@ inner edge. Sizes are client UI state.
 
 from __future__ import annotations
 
-from ..page import WsLivePage
-from ..widgets import HtmlContainersBase
+from genro_ws_web.page import WsLivePage
+from genro_ws_web.widgets import HtmlContainersBase
 
 PAGE_TITLE = "Nested border containers"
 

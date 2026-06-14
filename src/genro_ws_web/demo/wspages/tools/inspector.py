@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from genro_bag import Bag
 
-from ..page import WsLivePage
-from ..resources.components.tree import TreeCollection
-from ..widgets import HtmlContainersBase
+from genro_ws_web.page import WsLivePage
+from genro_ws_web.resources.components.tree import TreeCollection
+from genro_ws_web.widgets import HtmlContainersBase
 
 PAGE_TITLE = "Inspector (dev tools)"
 

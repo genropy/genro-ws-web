@@ -20,9 +20,9 @@ from urllib.parse import quote
 from genro_bag import Bag
 from genro_bag.resolvers.directory_resolver import DirectoryResolver
 
-from ..page import WsLivePage
-from ..resources.components.tree import TreeCollection
-from ..widgets import HtmlContainersBase
+from genro_ws_web.page import WsLivePage
+from genro_ws_web.resources.components.tree import TreeCollection
+from genro_ws_web.widgets import HtmlContainersBase
 
 PAGE_TITLE = "File drawer (tree v1, gnride parity)"
 
@@ -130,7 +130,8 @@ class Page(WsLivePage, TreeCollection, HtmlContainersBase):
             pane = page.tab(page._editor_tabs,
                             node.GET(f"{trigger}?caption"), key=key,
                             closable=True)
-            pane.iframe(src=f"../codefile?path={quote(abs_path)}",
+            pane.iframe(src=f"/{page.application.mount_name}/codefile"
+                            f"?path={quote(abs_path)}",
                         width="100%", height="calc(100vh - 170px)",
                         border="0")
         node.SET("editor.current", key)

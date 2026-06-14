@@ -18,7 +18,7 @@ from __future__ import annotations
 from genro_bag import Bag
 from genro_builders.builder import component
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 _COLUMNS = (
     ("Row", "gnr-grid-cell gnr-grid-pinned"),

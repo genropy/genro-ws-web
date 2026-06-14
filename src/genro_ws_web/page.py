@@ -16,6 +16,8 @@ from typing import Any
 from genro_builders.builder import element
 from genro_builders.contrib.html import HtmlBuilder
 
+from .resources import WsResources
+
 
 class _NodeAccessor:
     """Subscript access to source nodes by id: ``page.node["page"]``."""
@@ -56,8 +58,11 @@ def webcomponent(
     return decorator
 
 
-class WsLivePage(WsHtmlBuilder):
-    """HtmlBuilder for live content. Subclass and override ``main``."""
+class WsLivePage(WsHtmlBuilder, WsResources):
+    """HtmlBuilder for live content. Subclass and override ``main``.
+
+    Inherits the kernel client assets from ``WsResources`` (the page's
+    ``*_requires`` are collected along its MRO to build the shell)."""
 
     #: a page that needs the legacy db declares it: the app drops it
     #: from the registry when no instance is configured.

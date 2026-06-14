@@ -23,10 +23,7 @@ STARTUP_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <title>%(title)s</title>
-<link rel="stylesheet" href="../static?file=ws_live.css&v=%(v)s">
-<link rel="stylesheet" href="../static?file=components/tree/tree.css&v=%(v)s">
-<script src="../static?file=genro.js&v=%(v)s"></script>
-<script src="../static?file=components/colorpicker/colorpicker.js&v=%(v)s"></script>
+%(head_resources)s
 <script>var genro = new GenroClient({page: "%(page)s"});</script>
 </head>
 <body data-gnr-status="loading">
@@ -35,7 +32,7 @@ STARTUP_HTML = """<!DOCTYPE html>
 <span class="shell-tab" data-pane="sourceFrame">Source</span>
 </div>
 <div id="mainWindow" class="waiting"></div>
-<iframe id="sourceFrame" class="hidden" data-src="../source?page=%(page)s"></iframe>
+<iframe id="sourceFrame" class="hidden" data-src="/%(mount)s/source?page=%(page)s"></iframe>
 <script>
 (function () {
   var tabs = document.querySelectorAll(".shell-tab");
@@ -72,7 +69,7 @@ CODEFILE_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <title>%(title)s</title>
-<link rel="stylesheet" href="static?file=ws_live.css&v=%(v)s">
+<link rel="stylesheet" href="%(css)s">
 <link rel="stylesheet"
  href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <script
@@ -101,7 +98,7 @@ SOURCE_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <title>%(title)s — source</title>
-<link rel="stylesheet" href="static?file=ws_live.css&v=%(v)s">
+<link rel="stylesheet" href="%(css)s">
 <link rel="stylesheet"
  href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <script

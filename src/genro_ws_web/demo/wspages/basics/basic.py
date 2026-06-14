@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 PAGE_TITLE = "Basic page"
 

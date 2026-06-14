@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 PAGE_TITLE = "Feed (structural push)"
 

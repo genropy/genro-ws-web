@@ -9,7 +9,7 @@ Pure read — no commit involved.
 
 from __future__ import annotations
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 PAGE_TITLE = "Australian states (invc.state)"
 

@@ -9,7 +9,7 @@ So: pick a color, the box's border follows.
 
 from __future__ import annotations
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 PAGE_TITLE = "Color picker"
 

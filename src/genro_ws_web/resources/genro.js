@@ -468,7 +468,10 @@ class GenroClient {
       region.style.position = "relative";
       var bar = document.createElement("div");
       bar.className = "gnr-splitter";
-      bar.style[edge] = "-3px";
+      // Flush with the region's inner edge: the region carries
+      // overflow:auto, which would clip (and make ungrabbable) a bar
+      // sticking out past the edge.
+      bar.style[edge] = "0";
       bar.style.cursor = horizontal ? "col-resize" : "row-resize";
       if (horizontal) {
         bar.style.top = "0"; bar.style.bottom = "0";

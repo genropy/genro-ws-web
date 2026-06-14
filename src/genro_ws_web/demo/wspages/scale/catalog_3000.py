@@ -17,7 +17,7 @@ from genro_bag import Bag
 from genro_bag.resolver import BagCbResolver
 from genro_builders.builder import component
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 PAGE_TITLE = "Catalog — 3000 rows, lazy"
 

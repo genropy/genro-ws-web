@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import asyncio
 import html
+import importlib
 import inspect
 import threading
 from contextlib import contextmanager
@@ -41,10 +42,12 @@ from genro_asgi.websocket import WebSocketState
 from genro_routes import route
 from genro_tytx.utils import raw_decode
 
+from genro_bag import Bag
 from genro_builders.builder import BuilderHandler
 
-from . import demo
 from .connection import WsConnection
+from .demo.index import Page as IndexPage
+from .menu import MenuBuilder, resolve_menu
 from .startup_page import (
     CODEFILE_HTML,
     EDITOR_MODE_BY_EXT,
@@ -59,6 +62,17 @@ except ImportError:
     GnrApp = None
 
 _PACKAGE_DIR = Path(__file__).parent
+
+
+class _InstanceMenu(MenuBuilder):
+    """Provisional instance menu: one packageBranch per declared package.
+
+    The app-level instance ``menu.py`` (the refounded instanceconfig) will
+    replace this; for now it mounts the demo package.
+    """
+
+    def main(self, root):
+        root.packageBranch(label="!!Demo", pkg="demo")
 
 
 class WsLiveApp(AsgiApplication):
@@ -99,12 +113,16 @@ class WsLiveApp(AsgiApplication):
                     f"xids; implementation {self.db.implementation!r} "
                     "is not supported yet",
                 )
-        pages = demo.discover()
+        self.menu = self._build_menu()
+        pages = self._pages_from_menu(self.menu)
         if self.db is None:
             pages = {
                 key: entry for key, entry in pages.items()
                 if not getattr(entry[1], "requires_db", False)
             }
+        # the index page is the navigation shell, served by the app
+        # itself (bridge: it still lives in the demo package).
+        pages["index"] = ("genro-ws-web", IndexPage)
         self.pages = pages
         # Live builders by "<connection id>:<page key>" — the
         # inspector's window on EVERY mounted page, any connection.
@@ -115,6 +133,40 @@ class WsLiveApp(AsgiApplication):
         # process start, so a restarted server never serves a page
         # that keeps a stale genro.js from the browser cache.
         self.client_version = uuid4().hex[:8]
+
+    def _build_menu(self) -> Any:
+        """Build and resolve the instance menu — the app's page map."""
+        builder = _InstanceMenu()
+        builder.create()
+        return resolve_menu(builder.source)
+
+    def _pages_from_menu(
+        self, menu: Any, pkg: str | None = None,
+        found: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Derive ``{page key: (title, Page class)}`` from the menu tree.
+
+        Walks the resolved menu (forcing the lazy folder resolvers): a
+        ``packageBranch`` sets the active package, a ``webpage`` imports
+        its module under ``genro_ws_web.<pkg>.wspages``.
+        """
+        found = {} if found is None else found
+        for node in menu:
+            attr = node.attr
+            tag = attr.get("tag")
+            if tag == "webpage":
+                key = attr["filepath"]
+                module = importlib.import_module(
+                    f"genro_ws_web.{pkg}.wspages." + key.replace("/", "."),
+                )
+                page = getattr(module, "Page", None)
+                if page is not None:
+                    found[key] = (attr.get("label") or key, page)
+            elif tag == "packageBranch":
+                self._pages_from_menu(node.value, attr.get("pkg"), found)
+            elif isinstance(node.value, Bag):
+                self._pages_from_menu(node.value, pkg, found)
+        return found
 
     @contextmanager
     def db_access(self, connection: Any = None) -> Any:
@@ -217,6 +269,49 @@ class WsLiveApp(AsgiApplication):
         """
         raise Redirect(f"/{self.mount_name}/page/")
 
+    def _iter_requires(self, page_class: type, attr: str) -> Any:
+        """Walk the page's MRO general->specific, yielding ``(owner, name)``
+        for each entry DECLARED (not inherited) in ``attr``
+        (``css_requires``/``js_requires``), de-duplicated. The owner class
+        carries the resource: its module's folder is where the file lives
+        (the collection convention)."""
+        seen = set()
+        for cls in reversed(page_class.__mro__):
+            for name in cls.__dict__.get(attr, ()):
+                if name not in seen:
+                    seen.add(name)
+                    yield cls, name
+
+    def _resource_url(self, name: str) -> str:
+        """Absolute URL of a resource by its path under ``resources/``,
+        with the file mtime as cache-buster (the browser re-fetches only
+        what changed)."""
+        file = self.resources_dir / name
+        mtime = int(file.stat().st_mtime) if file.exists() else 0
+        return f"/_server/resource/{self.mount_name}?name={name}&mtime={mtime}"
+
+    def _resource_tag(self, owner: type, name: str, kind: str) -> str:
+        """A ``<link>``/``<script>`` tag for one declared resource: the
+        file sits next to the declaring class's module; its path relative
+        to this app's ``resources/`` is the ``name`` the endpoint serves,
+        with the file mtime as cache-buster (the browser re-fetches only
+        what changed)."""
+        file = Path(inspect.getfile(owner)).parent / name
+        rel = file.relative_to(self.resources_dir)
+        url = self._resource_url(str(rel))
+        if kind == "css":
+            return f'<link rel="stylesheet" href="{url}">'
+        return f'<script src="{url}"></script>'
+
+    def _head_resources(self, page_class: type) -> str:
+        """The page's <head> resource tags, collected from the
+        ``*_requires`` declared along its MRO (css first, then js)."""
+        css = [self._resource_tag(c, n, "css")
+               for c, n in self._iter_requires(page_class, "css_requires")]
+        js = [self._resource_tag(c, n, "js")
+              for c, n in self._iter_requires(page_class, "js_requires")]
+        return "\n".join(css + js)
+
     @route(meta_mime_type="text/html")
     def page(self, *args: str) -> str:
         """Serve the startup skeleton. ``/<app>/page/<key>``.
@@ -224,10 +319,11 @@ class WsLiveApp(AsgiApplication):
         Always the same document: the page key only parameterizes the
         client bootstrap; the content arrives later over the websocket.
         """
-        key = args[0] if args else self.default_page()
-        title, _ = self.pages[key]
+        key = "/".join(args) if args else self.default_page()
+        title, page_class = self.pages[key]
         return STARTUP_HTML % {
-            "page": key, "title": title, "v": self.client_version,
+            "page": key, "title": title, "mount": self.mount_name,
+            "head_resources": self._head_resources(page_class),
         }
 
     @route(meta_mime_type="text/html")
@@ -247,7 +343,7 @@ class WsLiveApp(AsgiApplication):
         code = inspect.getsource(module)
         return SOURCE_HTML % {
             "title": title, "code": html.escape(code),
-            "v": self.client_version,
+            "css": self._resource_url("ws_live.css"),
         }
 
     @route(meta_mime_type="text/html")
@@ -273,24 +369,8 @@ class WsLiveApp(AsgiApplication):
         return CODEFILE_HTML % {
             "title": resolved.name, "mode": mode,
             "code": html.escape(resolved.read_text(encoding="utf-8")),
-            "v": self.client_version,
+            "css": self._resource_url("ws_live.css"),
         }
-
-    @route()
-    def static(self, file: str = "", v: str = "") -> Path:
-        """Serve a static resource (JS, CSS) from ``resources/``.
-
-        Returns a ``Path``; ``set_result`` detects the mime type from the
-        suffix. Raises on missing file or empty parameter. ``v`` is the
-        cache-buster carried by the startup links — unused here, it only
-        makes the URL change at every server start.
-        """
-        if not file:
-            raise ValueError("file parameter required")
-        resource_path = _PACKAGE_DIR / "resources" / file
-        if not resource_path.is_file():
-            raise FileNotFoundError(f"resource not found: {file}")
-        return resource_path
 
     # ------------------------------------------------------------------
     # WSX — the live page (per-connection, prepared on ``main``)

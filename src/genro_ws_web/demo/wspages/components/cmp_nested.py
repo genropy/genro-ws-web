@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from genro_builders.builder import component
 
-from ..page import WsLivePage
+from genro_ws_web.page import WsLivePage
 
 PAGE_TITLE = "Components 2 — nested"
 

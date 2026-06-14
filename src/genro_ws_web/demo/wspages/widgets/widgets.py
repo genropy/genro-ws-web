@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import datetime
 
-from ..page import WsLivePage
-from ..widgets import HtmlComponentsBase
+from genro_ws_web.page import WsLivePage
+from genro_ws_web.widgets import HtmlComponentsBase
 
 PAGE_TITLE = "Widgets (typed collection)"
 

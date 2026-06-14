@@ -11,8 +11,8 @@ hex readout follow the same datum: pick a color, both react.
 
 from __future__ import annotations
 
-from ..page import WsLivePage
-from ..resources.components.colorpicker import ColorPickerCollection
+from genro_ws_web.page import WsLivePage
+from genro_ws_web.resources.components.colorpicker import ColorPickerCollection
 
 PAGE_TITLE = "Colorpicker web component (PoC)"
 
