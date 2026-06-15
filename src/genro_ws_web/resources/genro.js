@@ -122,8 +122,9 @@ class GenroClient {
       if (op) op(patch);
     });
     this.bindInputs();
-    this.bindGridSync();
     this.bindLazy();
+    // Announce the DOM change; modules (container.js, …) re-wire.
+    document.dispatchEvent(new CustomEvent("gnr:dom-updated"));
   }
 
   // Lazy iterate, client half. The marker announces total and page
@@ -187,18 +188,6 @@ class GenroClient {
       Object.keys(state.placeholders).forEach((k) => {
         state.observer.observe(state.placeholders[k]);
       });
-    });
-  }
-
-  // Three-box grids: header and footer mirror the data body's
-  // horizontal scroll (separate scrollers cannot be coupled in CSS).
-  bindGridSync() {
-    document.querySelectorAll(".gnr-grid-body").forEach((body) => {
-      body.onscroll = () => {
-        body.parentElement
-          .querySelectorAll(":scope > .gnr-grid-edge")
-          .forEach((row) => { row.scrollLeft = body.scrollLeft; });
-      };
     });
   }
 
@@ -441,68 +430,10 @@ class GenroClient {
       main.innerHTML = data.html || "";
       main.classList.remove("waiting");
       this.bindInputs();
-      this.bindGridSync();
       this.bindLazy();
-      this.bindSplitters();
+      // Announce the DOM change; modules (container.js, …) re-wire.
+      document.dispatchEvent(new CustomEvent("gnr:dom-updated"));
       this.setStatus("ready");
-    });
-  }
-
-  // Legacy `splitter=True` on a regioned child: the kernel plants a
-  // drag bar on the region's inner edge; the dragged size is CLIENT
-  // UI state (inline style), like the <details> open state.
-  bindSplitters() {
-    var main = this.mainWindow();
-    if (!main) return;
-    var edges = { left: "right", right: "left",
-                  top: "bottom", bottom: "top" };
-    main.querySelectorAll(
-      ".gnr-bordercontainer > [region][splitter]"
-    ).forEach(function (region) {
-      if (region._gnrSplitter) return;
-      region._gnrSplitter = true;
-      var side = region.getAttribute("region");
-      var edge = edges[side];
-      if (!edge) return;                       // center never splits
-      var horizontal = side === "left" || side === "right";
-      region.style.position = "relative";
-      var bar = document.createElement("div");
-      bar.className = "gnr-splitter";
-      // Flush with the region's inner edge: the region carries
-      // overflow:auto, which would clip (and make ungrabbable) a bar
-      // sticking out past the edge.
-      bar.style[edge] = "0";
-      bar.style.cursor = horizontal ? "col-resize" : "row-resize";
-      if (horizontal) {
-        bar.style.top = "0"; bar.style.bottom = "0";
-        bar.style.width = "6px";
-      } else {
-        bar.style.left = "0"; bar.style.right = "0";
-        bar.style.height = "6px";
-      }
-      region.appendChild(bar);
-      bar.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        bar.setPointerCapture(e.pointerId);
-        var move = function (ev) {
-          var r = region.getBoundingClientRect();
-          if (side === "left") {
-            region.style.width = Math.max(40, ev.clientX - r.left) + "px";
-          } else if (side === "right") {
-            region.style.width = Math.max(40, r.right - ev.clientX) + "px";
-          } else if (side === "top") {
-            region.style.height = Math.max(40, ev.clientY - r.top) + "px";
-          } else {
-            region.style.height = Math.max(40, r.bottom - ev.clientY) + "px";
-          }
-        };
-        var up = function () {
-          bar.removeEventListener("pointermove", move);
-          bar.removeEventListener("pointerup", up);
-        };
-        bar.addEventListener("pointermove", move);
-        bar.addEventListener("pointerup", up);
-      });
     });
   }
 

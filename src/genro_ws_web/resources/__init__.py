@@ -13,5 +13,5 @@ class WsResources:
     ``resources/`` while pages inherit the requirement."""
 
     css_requires = ("ws_live.css",)
-    js_requires = ("genro.js",)
+    js_requires = ("genro.js", "lib/container.js")
 
