@@ -427,6 +427,9 @@ class GenroClient {
   main() {
     this.call("main", { page: this.page }, (data) => {
       var main = this.mainWindow();
+      // App/page default for the label position (the cascade's bottom):
+      // set BEFORE innerHTML so the fields see it on connect (via closest).
+      if (data.label_side) main.setAttribute("data-label-side", data.label_side);
       main.innerHTML = data.html || "";
       main.classList.remove("waiting");
       this.bindInputs();

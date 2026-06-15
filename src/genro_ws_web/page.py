@@ -68,6 +68,10 @@ class WsLivePage(WsHtmlBuilder, WsResources):
     #: from the registry when no instance is configured.
     requires_db = False
 
+    #: per-page override of the field label position; None inherits the
+    #: app default (``WsLiveApp.label_side``).
+    label_side = None
+
     #: the WsConnection this live page belongs to (identity chain:
     #: page -> connection -> avatar). None on headless renders.
     connection = None

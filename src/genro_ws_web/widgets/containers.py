@@ -84,6 +84,29 @@ class HtmlContainersBase:
         )
 
     # ------------------------------------------------------------------
+    # formlet — compact field grid, label position cascades to the fields
+    # ------------------------------------------------------------------
+
+    @container
+    def formlet(self, pane, cols=1, lbl_side=None, gap="6px 14px", **attrs):
+        """A compact field grid (the legacy ``formlet``): ``cols`` columns,
+        the fields fill the cells. ``lbl_side`` (top/left/right/bottom)
+        propagates to every field inside via ``data-label-side`` — a field
+        without its own ``side`` inherits it (the cascade formlet → page →
+        app, resolved client-side by ``closest``)."""
+        box = {
+            "class_": "gnr-formlet",
+            "display": "grid",
+            "grid_template_columns": f"repeat({cols}, minmax(0, 1fr))",
+            "gap": gap,
+            "align_items": "start",
+        }
+        if lbl_side is not None:
+            box["data-label-side"] = lbl_side
+        box.update(attrs)
+        return pane.div(**box)
+
+    # ------------------------------------------------------------------
     # tab container — selected in data, click is a mutation, CSS shows
     # ------------------------------------------------------------------
 

@@ -98,8 +98,14 @@ class GnrInput extends HTMLElement {
     this._label.textContent = this.getAttribute("lbl") || "";
   }
 
+  // `side` wins if set on the field; otherwise inherit the nearest
+  // ancestor's data-label-side (formlet → page → app); otherwise "left".
   _applySide() {
-    var side = this.getAttribute("side") || "left";
+    var side = this.getAttribute("side");
+    if (!side) {
+      var anc = this.closest("[data-label-side]");
+      side = anc ? anc.getAttribute("data-label-side") : "left";
+    }
     this._box.className = "labledBox labledBox_" + side;
   }
 

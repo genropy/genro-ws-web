@@ -79,6 +79,10 @@ class _InstanceMenu(MenuBuilder):
 class WsLiveApp(AsgiApplication):
     """Server-side reactive SPA over WSX, one HtmlBuilder per page."""
 
+    #: app-level default for the field label position — the bottom of the
+    #: cascade (field side > formlet lbl_side > page label_side > this).
+    label_side = "top"
+
     def __init__(self, **kwargs: Any) -> None:
         """Wire ``base_dir`` to the package directory by default.
 
@@ -425,7 +429,10 @@ class WsLiveApp(AsgiApplication):
         key = page or self.default_page()
         ws = get_current_request().websocket
         builder = self._live_builder(key, ws)
-        return {"html": builder.ws_target.last_full}
+        return {
+            "html": builder.ws_target.last_full,
+            "label_side": builder.label_side or self.label_side,
+        }
 
     @route()
     def mutate(

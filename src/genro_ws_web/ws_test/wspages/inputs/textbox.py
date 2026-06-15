@@ -14,9 +14,7 @@ class Page(WsTestPage, InputsCollection):
     def setup(self, data):
         self.set_data("example_bound.name", "Genropy")
         self.set_data("example_labeled.city", "Genova")
-        self.set_data("example_form.theme", "Mimi")
-        self.set_data("example_form.variant", "Base")
-        self.set_data("example_form.color", "")
+        self.set_data("example_app_default.region", "Liguria")
 
     def example_bound(self, pane):
         """Bound to a pointer: type and it writes back live."""
@@ -27,11 +25,9 @@ class Page(WsTestPage, InputsCollection):
         pane.textBox(placeholder="Type here…")
 
     def example_labeled(self, pane):
-        """With a label on the left (lbl + side)."""
+        """Explicit side on the field: label on the left."""
         pane.textBox(value="^.city", lbl="City", side="left")
 
-    def example_form(self, pane):
-        """Several fields stacked, label on top — the compact form look."""
-        pane.textBox(value="^.theme", lbl="Tema", side="top")
-        pane.textBox(value="^.variant", lbl="Theme variant", side="top")
-        pane.textBox(value="^.color", lbl="Variante colore", side="top")
+    def example_app_default(self, pane):
+        """No side, no formlet: the label inherits the app default."""
+        pane.textBox(value="^.region", lbl="Region")
