@@ -46,3 +46,8 @@ class InputsCollection:
     @webcomponent()
     def horizontalSlider(self):
         """A range slider."""
+
+    @webcomponent()
+    def checkbox(self):
+        """A checkbox; ``checked`` rides the pointer, ``html_label`` is the
+        caption beside the box, ``lbl`` the external (formlet) label."""
