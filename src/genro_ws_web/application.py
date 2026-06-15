@@ -73,6 +73,7 @@ class _InstanceMenu(MenuBuilder):
 
     def main(self, root):
         root.packageBranch(label="!!Demo", pkg="demo")
+        root.packageBranch(label="!!Workshop", pkg="ws_test")
 
 
 class WsLiveApp(AsgiApplication):
