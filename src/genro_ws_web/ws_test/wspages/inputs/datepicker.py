@@ -16,8 +16,8 @@ class Page(WsTestPage, InputsCollection):
 
     def example_bound(self, pane):
         """A date bound to a pointer."""
-        pane.datepicker(value="^.born")
+        pane.dateTextBox(value="^.born")
 
     def example_empty(self, pane):
         """An empty date picker."""
-        pane.datepicker()
+        pane.dateTextBox()

@@ -23,5 +23,5 @@ class Page(WsLivePage, InputsCollection):
     def main(self, root):
         pane = root.div(datapath="form")
         pane.h1("Type your name — web component")
-        pane.textbox(value="^.name", placeholder="Your name")
+        pane.textBox(value="^.name", placeholder="Your name")
         pane.div("^.name", font_family="monospace", margin_top="8px")

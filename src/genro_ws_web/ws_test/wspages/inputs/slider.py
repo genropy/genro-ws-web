@@ -16,4 +16,4 @@ class Page(WsTestPage, InputsCollection):
 
     def example_bound(self, pane):
         """A range slider bound to a pointer."""
-        pane.slider(value="^.level")
+        pane.horizontalSlider(value="^.level")

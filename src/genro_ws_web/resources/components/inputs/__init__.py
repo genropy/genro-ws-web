@@ -2,12 +2,16 @@
 """inputs — the text-like input widgets as web components.
 
 A family sharing ONE base custom element (``GnrInput`` in ``inputs.js``):
-each widget is one grammar tag (``<gnr-textbox>``, ``<gnr-datepicker>``,
+each widget is one grammar tag (``<gnr-textbox>``, ``<gnr-datetextbox>``,
 …) backed by a shadow-DOM ``<input type=…>`` speaking the native input
 contract (a ``value`` property and composed ``input`` events), so the
 kernel binds them like any input. The base holds the common machinery
 (shadow, ``value`` property, ``value``/``placeholder`` observation, focus
 sovereignty); each widget only sets its input ``type``.
+
+Names follow the legacy dijit grammar (the migration oracle): ``textBox``,
+``numberTextBox``, ``dateTextBox``, ``timeTextBox``, ``horizontalSlider``.
+``passwordbox`` has no dijit twin (legacy did password via ``textBox``).
 """
 from __future__ import annotations
 
@@ -20,7 +24,7 @@ class InputsCollection:
     js_requires = ("inputs.js",)
 
     @webcomponent()
-    def textbox(self):
+    def textBox(self):
         """A text input; ``value`` rides the pointer, ``placeholder`` the ghost."""
 
     @webcomponent()
@@ -28,17 +32,17 @@ class InputsCollection:
         """A password input."""
 
     @webcomponent()
-    def datepicker(self):
-        """A date input."""
-
-    @webcomponent()
-    def timepicker(self):
-        """A time input."""
-
-    @webcomponent()
-    def numberbox(self):
+    def numberTextBox(self):
         """A numeric input."""
 
     @webcomponent()
-    def slider(self):
+    def dateTextBox(self):
+        """A date input."""
+
+    @webcomponent()
+    def timeTextBox(self):
+        """A time input."""
+
+    @webcomponent()
+    def horizontalSlider(self):
         """A range slider."""

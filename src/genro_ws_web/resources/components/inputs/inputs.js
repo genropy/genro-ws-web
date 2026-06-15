@@ -10,11 +10,24 @@
 // `placeholder` (the ghost) rides the same way. The focused inner input
 // is sovereign: a server value never overwrites what the user is typing.
 //
-// Each widget only declares its input `type` (the cross-runtime contract
-// is the tag name, CMP.1). New text-like inputs are a two-line subclass.
+// LABEL — the legacy `labledBox` refounded (lbl + side + lbl_*): the
+// widget builds its own <label> + <input> in `side` direction
+// (top/left/right/bottom). `lbl_*` attributes become inline styles on
+// the label (lbl_color -> color, lbl_font_weight -> font-weight, ...).
+//
+// THEMING — the shadow is a bubble: external CSS classes don't enter, so
+// styling is BY CONTRACT. Colours/sizes come from CSS custom properties
+// (they DO cross the bubble) named after the legacy theme (--field-*,
+// --gnrfieldlabel-color, ...), each with a fallback so it works unthemed;
+// and the `label`/`field` parts are exposed via `::part` for deeper
+// per-page tweaks.
+//
+// Each widget only declares its input `type`. Tags follow legacy names.
 
 class GnrInput extends HTMLElement {
-  static get observedAttributes() { return ["value", "placeholder"]; }
+  static get observedAttributes() {
+    return ["value", "placeholder", "lbl", "side", "disabled", "readonly"];
+  }
 
   get inputType() { return "text"; }   // subclasses override this
 
@@ -24,14 +37,26 @@ class GnrInput extends HTMLElement {
     super();
     var root = this.attachShadow({ mode: "open" });
     var style = document.createElement("style");
-    style.textContent =
-      ":host { display: inline-block; }" +
-      "input { width: 100%; box-sizing: border-box; font: inherit; }";
+    style.textContent = GnrInput.CSS;
     root.appendChild(style);
+
+    this._box = document.createElement("div");
+    this._box.className = "labledBox labledBox_left";
+
+    this._label = document.createElement("label");
+    this._label.className = "labledBox_label";
+    this._label.setAttribute("part", "label");
+    this._label.htmlFor = "f";
+
     this._input = document.createElement("input");
+    this._input.id = "f";
     this._input.type = this.inputType;
+    this._input.setAttribute("part", "field");
     this._configure(this._input);
-    root.appendChild(this._input);
+
+    this._box.appendChild(this._label);
+    this._box.appendChild(this._input);
+    root.appendChild(this._box);
   }
 
   connectedCallback() {
@@ -41,10 +66,16 @@ class GnrInput extends HTMLElement {
     if (this.hasAttribute("placeholder")) {
       this._input.placeholder = this.getAttribute("placeholder");
     }
+    this._applyLbl();
+    this._applySide();
+    this._applyLblStyles();
+    this._input.disabled = this.hasAttribute("disabled");
+    this._input.readOnly = this.hasAttribute("readonly");
   }
 
   attributeChangedCallback(name, _old, fresh) {
     if (name === "value") {
+      // The focused inner input is sovereign: never overwrite typing.
       var focused = this.shadowRoot
         && this.shadowRoot.activeElement === this._input;
       if (!focused && this._input.value !== fresh) {
@@ -52,23 +83,81 @@ class GnrInput extends HTMLElement {
       }
     } else if (name === "placeholder") {
       this._input.placeholder = fresh == null ? "" : fresh;
+    } else if (name === "lbl") {
+      this._applyLbl();
+    } else if (name === "side") {
+      this._applySide();
+    } else if (name === "disabled") {
+      this._input.disabled = fresh !== null;
+    } else if (name === "readonly") {
+      this._input.readOnly = fresh !== null;
     }
+  }
+
+  _applyLbl() {
+    this._label.textContent = this.getAttribute("lbl") || "";
+  }
+
+  _applySide() {
+    var side = this.getAttribute("side") || "left";
+    this._box.className = "labledBox labledBox_" + side;
+  }
+
+  // lbl_* / lbl-* attributes -> inline styles on the label
+  // (lbl_color -> color, lbl_font_weight -> font-weight).
+  _applyLblStyles() {
+    var label = this._label;
+    Array.from(this.attributes).forEach(function (attr) {
+      var n = attr.name;
+      if (n !== "lbl" && (n.indexOf("lbl_") === 0 || n.indexOf("lbl-") === 0)) {
+        label.style.setProperty(n.slice(4).replace(/_/g, "-"), attr.value);
+      }
+    });
   }
 
   get value() { return this._input.value; }
   set value(v) { this._input.value = v; }
 }
 
-class GnrTextbox extends GnrInput { get inputType() { return "text"; } }
-class GnrPasswordbox extends GnrInput { get inputType() { return "password"; } }
-class GnrDatepicker extends GnrInput { get inputType() { return "date"; } }
-class GnrTimepicker extends GnrInput { get inputType() { return "time"; } }
-class GnrNumberbox extends GnrInput { get inputType() { return "number"; } }
-class GnrSlider extends GnrInput { get inputType() { return "range"; } }
+// Theming by contract: CSS custom properties named after the legacy
+// theme, each with a fallback so the widget works untouched.
+GnrInput.CSS =
+  ":host { display: inline-block; }" +
+  ".labledBox { display: flex; gap: 4px; }" +
+  ".labledBox_left { flex-direction: row; align-items: center; }" +
+  ".labledBox_right { flex-direction: row-reverse; align-items: center; }" +
+  ".labledBox_top { flex-direction: column; align-items: stretch; }" +
+  ".labledBox_bottom { flex-direction: column-reverse; align-items: stretch; }" +
+  ".labledBox_label {" +
+  "  color: var(--gnrfieldlabel-color, #555);" +
+  "  font-size: var(--form-label-font-size, 0.85em);" +
+  "  font-weight: var(--formlet-label-font-weight, 600);" +
+  "  white-space: nowrap;" +
+  "}" +
+  ".labledBox_label:empty { display: none; }" +
+  "input {" +
+  "  font: inherit; box-sizing: border-box; width: 100%;" +
+  "  background: var(--field-bg, #fff);" +
+  "  border: 1px solid var(--field-border, #c8c8c8);" +
+  "  border-radius: var(--form-field-radius, 3px);" +
+  "  padding: 2px 5px;" +
+  "}" +
+  "input:focus { outline: none; border-color: var(--field-focus-border, #4a90d9); }" +
+  "input[readonly] { background: var(--field-readonly-bg, #f5f5f5);" +
+  "  border-color: var(--field-readonly-border, #d8d8d8); }" +
+  "input:disabled { background: var(--field-disabled-bg, #eee);" +
+  "  border-color: var(--field-disabled-border, #ddd); cursor: not-allowed; }";
 
-customElements.define("gnr-textbox", GnrTextbox);
+class GnrTextBox extends GnrInput { get inputType() { return "text"; } }
+class GnrPasswordbox extends GnrInput { get inputType() { return "password"; } }
+class GnrNumberTextBox extends GnrInput { get inputType() { return "number"; } }
+class GnrDateTextBox extends GnrInput { get inputType() { return "date"; } }
+class GnrTimeTextBox extends GnrInput { get inputType() { return "time"; } }
+class GnrHorizontalSlider extends GnrInput { get inputType() { return "range"; } }
+
+customElements.define("gnr-textbox", GnrTextBox);
 customElements.define("gnr-passwordbox", GnrPasswordbox);
-customElements.define("gnr-datepicker", GnrDatepicker);
-customElements.define("gnr-timepicker", GnrTimepicker);
-customElements.define("gnr-numberbox", GnrNumberbox);
-customElements.define("gnr-slider", GnrSlider);
+customElements.define("gnr-numbertextbox", GnrNumberTextBox);
+customElements.define("gnr-datetextbox", GnrDateTextBox);
+customElements.define("gnr-timetextbox", GnrTimeTextBox);
+customElements.define("gnr-horizontalslider", GnrHorizontalSlider);

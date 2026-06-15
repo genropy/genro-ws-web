@@ -16,4 +16,4 @@ class Page(WsTestPage, InputsCollection):
 
     def example_bound(self, pane):
         """A number bound to a pointer."""
-        pane.numberbox(value="^.qty")
+        pane.numberTextBox(value="^.qty")

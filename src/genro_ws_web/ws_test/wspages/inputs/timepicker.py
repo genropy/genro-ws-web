@@ -16,4 +16,4 @@ class Page(WsTestPage, InputsCollection):
 
     def example_bound(self, pane):
         """A time bound to a pointer."""
-        pane.timepicker(value="^.at")
+        pane.timeTextBox(value="^.at")
