@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import webbrowser
+from pathlib import Path
 
 from .application import WsLiveApp
 
@@ -45,12 +46,13 @@ def main() -> None:
 
     from genro_asgi import AsgiServer
 
-    server = AsgiServer(host=args.host, port=args.port)
+    # The server boots from a config.py recipe (host/port are constructor
+    # overrides); the app is mounted programmatically because ``instance``
+    # comes from the command line. With a single named app the server root
+    # already redirects to it (ServerApplication.main_app_target).
+    config_path = Path(__file__).parent / "server_config.py"
+    server = AsgiServer(config_path, host=args.host, port=args.port)
     server.mount(MOUNT_NAME, WsLiveApp(instance=args.instance))
-    # The server root redirects to the main app (the same assignment
-    # AsgiServer.__init__ does for config-declared apps; programmatic
-    # mounts happen after init, so the convention is applied here).
-    server.config._opts["main_app"] = MOUNT_NAME
 
     url = f"http://{args.host}:{args.port}/{MOUNT_NAME}/page/{args.page}"
     print(f"genro-ws-live serving on {url}")
