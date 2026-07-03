@@ -37,8 +37,8 @@ classifiers = [
 ]
 dependencies = [
     "genro-builders>=0.18.0",
-    "genro-asgi>=0.5.0",
-    "genro-routes>=0.22.0",
+    "genro-asgi>=0.6.0",
+    "genro-routes>=0.23.0",
     "genro-tytx>=0.9.0",
 ]
 
